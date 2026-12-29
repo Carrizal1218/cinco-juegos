@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Suelta una canción y corre dentro de ella: su onda es el piso y cada salto cae en un golpe real.">
+<meta name="theme-color" content="#07080c">
+<title>Surco</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff5fb0'/%3E%3Crect x='4' y='4' width='24' height='24' rx='3' fill='%230b0d14'/%3E%3Cg fill='%2335d9a0'%3E%3Ccircle cx='11' cy='13' r='4'/%3E%3Ccircle cx='21' cy='13' r='4'/%3E%3Cpath d='M8 25v-3h2v3zM12 25v-5h2v5zM16 25v-6h2v6zM20 25v-4h2v4z'/%3E%3C/g%3E%3Cg fill='%230b0d14'%3E%3Ccircle cx='12.3' cy='12.5' r='1.5'/%3E%3Ccircle cx='22.3' cy='12.5' r='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="lienzo" tabindex="-1"></canvas>
+<div id="ui"></div>
+<div id="carga"><canvas width="544" height="84"></canvas><p role="status">Cargando…</p></div>
+<noscript>Surco necesita JavaScript.</noscript>
+<script>
+// Real progress: the heavy files are counted byte by byte and handed over to the game, so nothing is downloaded twice.
+(async () => {
+  const caja = document.getElementById('carga'), l = caja.querySelector('canvas'), c = l.getContext('2d'), texto = caja.querySelector('p'), N = 68, alto = Array.from({ length: N }, (_, i) => 0.18 + 0.8 * Math.abs(Math.sin(i * 0.55) * Math.sin(i * 0.17 + 0.6)) * Math.sin(Math.PI * (i + 1) / (N + 1)));
+  const pinta = (p) => { c.clearRect(0, 0, 544, 84); for (let i = 0; i < N; i++) { const h = alto[i] * 80; c.fillStyle = i / N < p ? '#ffb45a' : 'rgb(255 255 255 / .16)'; c.fillRect(i * 8 + 1, 42 - h / 2, 5, h); } };
+  const falla = (t) => { texto.textContent = t; c.clearRect(0, 0, 544, 84); }; window.avanceCarga = (p, t) => { pinta(0.72 + 0.28 * p); if (t) { texto.textContent = t; } if (p >= 1) { caja.classList.add('fuera'); setTimeout(() => { caja.remove(); }, 600); } }; window.fallaCarga = falla; pinta(0);
+  if (!document.createElement('canvas').getContext('webgl2')) { falla('Este navegador no puede dibujar el juego: necesita WebGL 2.'); return; }
+  const pesos = { 'lib/three.module.min.js': 691648, 'lib/surco.wasm': 240561, 'recursos/primer-surco.m4a': 1617664, 'recursos/surco-500.ttf': 18516, 'recursos/surco-800.ttf': 18484 }, total = Object.values(pesos).reduce((a, b) => a + b), van = {}, listos = {};
+  try {
+    await Promise.all(Object.keys(pesos).map(async (u) => { const r = await fetch(u); if (!r.ok) { throw new Error(`${u}: ${r.status}`); } const q = r.body.getReader(), partes = []; let n = 0; for (;;) { const { done, value } = await q.read(); if (done) { break; } partes.push(value); n += value.length; van[u] = Math.min(n, pesos[u]); pinta(0.72 * Object.values(van).reduce((a, b) => a + b, 0) / total); } listos[u] = new Blob(partes, { type: r.headers.get('content-type') || '' }); }));
+    window.carga = { cancion: await listos['recursos/primer-surco.m4a'].arrayBuffer(), wasm: await listos['lib/surco.wasm'].arrayBuffer() };
+    for (const k of [500, 800]) { const f = new FontFace('Surco', await listos[`recursos/surco-${k}.ttf`].arrayBuffer(), { weight: String(k) }); await f.load(); document.fonts.add(f); }
+    const m = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports: { three: URL.createObjectURL(new Blob([listos['lib/three.module.min.js']], { type: 'text/javascript' })) } }); document.head.append(m);
+    await import('./src/main.js');
+  } catch (e) { console.error(e); falla('No se pudo cargar el juego. Revisa la conexión y vuelve a abrir la página.'); }
+})();
+</script>
+</body>
+</html>

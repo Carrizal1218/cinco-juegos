@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07060d">
+<title>QUIETO</title>
+<meta name="description" content="Eres uno de los muñecos del escenario. Cuando la cámara te ve, no te muevas.">
+<link rel="icon" href="recursos/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/estilo.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Juego QUIETO"></canvas>
+
+<div id="hud" class="fuera">
+  <div id="reloj"><b id="hora">12 AM</b><span id="noche">Noche 1, hasta las 6 AM</span></div>
+  <div id="sospecha"><div class="rotulo">SOSPECHA</div><div class="barra"><i id="sos"></i><em></em></div><p id="motivo"></p><p id="sos-que">Si se llena, te descubre</p></div>
+  <div id="tarea"><p><b>META</b> <span id="tarea-meta">Llega a la oficina y asusta al guardia</span></p><p><b>AHORA</b> <span id="tarea-ahora"></span></p></div>
+  <div id="estado"><span id="estado-icono"></span><div><b id="estado-voz">CAMINA</b><p id="estado-que"></p></div><i id="estado-barra"></i></div>
+  <div id="tic"><svg viewBox="0 0 120 120"><circle class="fondo" cx="60" cy="60" r="46"/><circle id="tic-aro" cx="60" cy="60" r="46"/><circle id="tic-meta" cx="60" cy="60" r="30"/></svg><b>SUJETA</b><kbd data-t="traba">Espacio</kbd></div>
+  <div id="toca"><em>Mantén</em> <kbd data-t="usa">E</kbd><span></span><i></i></div>
+  <div id="energia"><div class="rotulo">ENERGÍA DEL GUARDIA</div><b id="ene">100</b><span>%</span><div id="uso">USO <i></i><i></i><i></i><i></i></div></div>
+  <div id="poses"></div>
+  <div id="monitor"><div id="arriba"><div id="cara"><span>GUARDIA</span></div><canvas id="plano" width="300" height="250"></canvas></div><div id="pantalla"><p id="cam-nombre"></p><p id="cam-que">Lo que ve el guardia</p></div></div>
+  <div id="quien"></div>
+  <div id="cuerda"><i></i></div>
+  <div id="meta"><b><svg viewBox="0 0 24 24"><path d="M4 3l17 9-17 9 4-9z"/></svg></b><i></i><span></span></div>
+</div>
+<div id="subtitulo" aria-live="polite"></div>
+<div id="aviso"></div>
+<div id="cinta" class="fuera"><b>PLAY ▸</b><span></span></div>
+<div id="grande" class="fuera"></div>
+<div id="velo"></div>
+
+<section id="carga"><div class="logo"></div><div class="tubo"><i id="avance"></i></div><p id="carga-que">Encendiendo los fusibles</p></section>
+<section id="menu" class="fuera"></section>
+<section id="hoja" class="fuera"></section>
+
+<div id="foto" class="fuera"><span class="tec">W A S D mover · Espacio subir · C bajar · E guardar · Esc volver</span><span class="man">Palancas mover y mirar · A guardar · Start volver</span></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
